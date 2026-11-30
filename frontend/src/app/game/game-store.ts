@@ -3,6 +3,7 @@ import { firstValueFrom } from 'rxjs';
 import { errorMessage } from '../core/api/error-message';
 import { GameApi } from '../core/api/game-api';
 import { Bill, Deputy, Game, SejmResult } from '../core/api/models';
+import { VETO_THRESHOLD } from './labels';
 
 /**
  * State of one game screen, kept in signals. Components read the read-only signals and call
@@ -36,7 +37,7 @@ export class GameStore {
   /** Derived state: recomputed automatically when the game signal changes. */
   readonly selectedBill = computed(() => this.game()?.selectedBill ?? undefined);
   readonly atRiskCount = computed(
-    () => this.deputies().filter((d) => d.support !== null && d.support < 15).length,
+    () => this.deputies().filter((d) => d.support !== null && d.support < VETO_THRESHOLD).length,
   );
 
   async load(gameId: string): Promise<void> {

@@ -28,6 +28,10 @@ export class BribePanel {
   protected readonly bribeForm = form(this.model, (path) => {
     required(path.amount, { message: 'Podaj kwotę' });
     min(path.amount, 1, { message: 'Kwota musi być dodatnia' });
+    // the server rejects 2.5 too; checking here gives the player the message before sending
+    validate(path.amount, ({ value }) =>
+      Number.isInteger(value()) ? undefined : { kind: 'integer', message: 'Podaj pełne dukaty' },
+    );
     // a custom rule reading another signal: the budget changes after every bribe
     validate(path.amount, ({ value }) =>
       value() > this.budget()

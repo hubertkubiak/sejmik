@@ -46,4 +46,13 @@ describe('BribePanel', () => {
 
     expect(fixture.nativeElement.querySelector('[role="alert"]').textContent).toContain('Kwota musi być dodatnia');
   });
+
+  it('blocks a fractional amount', async () => {
+    const { fixture, sent } = await render(100);
+    await typeAmount(fixture, '2.5');
+
+    expect(fixture.nativeElement.querySelector('button[type="submit"]').disabled).toBe(true);
+    expect(fixture.nativeElement.querySelector('[role="alert"]').textContent).toContain('Podaj pełne dukaty');
+    expect(sent).toEqual([]);
+  });
 });
