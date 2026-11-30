@@ -66,6 +66,18 @@ class ErrorHandlingTest {
     }
 
     @Test
+    void fractionalBribeAmountIsRejected() throws Exception {
+        selectFirstBill();
+        String budgetBefore = mvc.get().uri(gameUrl).exchange().getResponse().getContentAsString();
+
+        assertThat(postJson(gameUrl + "/bribes", "{\"deputyId\": 1, \"amount\": 2.5}"))
+                .hasStatus(HttpStatus.BAD_REQUEST)
+                .hasContentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON);
+        // nothing was spent: the request did not silently become a bribe of 2 ducats
+        assertThat(mvc.get().uri(gameUrl).exchange().getResponse().getContentAsString()).isEqualTo(budgetBefore);
+    }
+
+    @Test
     void malformedJsonIs400() {
         assertThat(postJson(gameUrl + "/bribes", "{ to nie json")).hasStatus(HttpStatus.BAD_REQUEST)
                 .hasContentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON);
